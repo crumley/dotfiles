@@ -418,6 +418,7 @@ mkrepo() {
 }
 mkrepo "$co20/markup" https://github.com/crumley/markup.git .agents/skills/markup
 mkrepo "$co20/b3" git@github.com:crumley/b3.git skills/b3
+mkrepo "$co20/brain3" https://github.com/crumley/brain3.git .agents/skills/ryan-writing
 mkrepo "$co20/other" https://github.com/someone/other .agents/skills/other
 # A stub npx that records what it was asked to install.
 cat >"$bin20/npx" <<'STUB'
@@ -438,6 +439,8 @@ crumley/b3       b3
 crumley/other    other
 vercel-labs/skills  find-skills
 LIST
+# Exercise the tracked default, not just a hand-written test fixture.
+awk '$2 == "ryan-writing" { print }' "$REPO/agents/.agents/skills.list" >>"$h20/.agents/skills.list"
 sync20() {
   PATH="$bin20:$PATH" DOTFILES_SKILL_CHECKOUTS="$co20" DOTFILES_QUIET=1 \
     DOTFILES_BACKUP_ROOT="$h20/.backup" dotfiles_sync_skills "$h20" "$1"
@@ -450,6 +453,10 @@ assert "a skill in a Ward checkout is linked into it" \
   links_to "$h20/.agents/skills/markup" "$co20_real/markup/.agents/skills/markup"
 assert "  ... and Claude Code sees it through ~/.agents" \
   links_to "$h20/.claude/skills/markup" ../../.agents/skills/markup
+assert "the default ryan-writing skill is linked from Brain3" \
+  links_to "$h20/.agents/skills/ryan-writing" "$co20_real/brain3/.agents/skills/ryan-writing"
+assert "  ... and available to Claude Code at user scope" \
+  links_to "$h20/.claude/skills/ryan-writing" ../../.agents/skills/ryan-writing
 assert "a skills/<name> layout is found too" \
   links_to "$h20/.agents/skills/b3" "$co20_real/b3/skills/b3"
 assert "  ... the npx copy it replaces is moved aside, not deleted" \
@@ -475,13 +482,18 @@ assert "with copies on, what no checkout holds goes to npx" \
 assert "  ... including a checkout whose origin did not match" \
   grep -qx -- '-y skills add crumley/other -s other -g -y' "$NPX_LOG"
 refute "  ... but never a linked skill" grep -q 'crumley/markup' "$NPX_LOG"
+refute "  ... nor the linked ryan-writing skill" grep -q 'crumley/brain3' "$NPX_LOG"
 
-rm -rf "$co20/markup"
+rm -rf "$co20/markup" "$co20/brain3"
 : >"$NPX_LOG"
 sync20 1 2>/dev/null
 refute "a link whose checkout is gone is removed before npx writes through it" \
   [ -L "$h20/.agents/skills/markup" ]
 assert "  ... and the skill is copied instead" grep -q 'crumley/markup -s markup' "$NPX_LOG"
+refute "ryan-writing also removes a stale checkout link before copying" \
+  [ -L "$h20/.agents/skills/ryan-writing" ]
+assert "ryan-writing installs globally from Brain3 without a local checkout" \
+  grep -qx -- '-y skills add crumley/brain3 -s ryan-writing -g -y' "$NPX_LOG"
 
 h21=$(newhome)
 mkdir -p "$h21/.claude/skills/b3" "$h21/.agents"
