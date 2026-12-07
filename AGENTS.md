@@ -51,8 +51,10 @@ would break one, that is the thing to raise rather than the thing to do.
    from being committed.
 6. **The `Brewfile` is hand-maintained.** Never run `brew bundle dump --force` against it — see
    below.
-7. **Work reaches `main` only through a pull request.** Do not commit to `main`, do not push to
-   it, do not merge.
+7. **Work reaches `main` only through a pull request.** Do not commit to `main` or push to it.
+   An agent merges a pull request only on a human's explicit direction, given for that pull
+   request or that named batch. Approval of one does not carry to the next. Without it, stop at
+   the open pull request.
 8. **Never touch the real `$HOME` while testing.** Use `--target` / `DOTFILES_TARGET`.
 
 ## Layout
