@@ -113,7 +113,7 @@ mkdir /tmp/fakehome && ./install.sh --target /tmp/fakehome --takeover
 
 ## What's in it
 
-Twenty packages. All of them install on Linux except the three marked macOS-only.
+Twenty-one packages. All of them install on Linux except the three marked macOS-only.
 
 | package | lands at | configures |
 | --- | --- | --- |
@@ -137,13 +137,15 @@ Twenty packages. All of them install on Linux except the three marked macOS-only
 | `starship` | `~/.config/starship.toml` | prompt |
 | `tmux` | `~/.config/tmux/tmux.conf` | tmux |
 | `vim` | `~/.vimrc`, `~/.gvimrc` | vim, dependency-free and plugin-free |
+| `zsh` | `~/.zshenv.tracked` | what every zsh needs to find commands, non-interactive ones included: Nix on `PATH` — see the note below |
 
-**`git`, `bash`, and `home` stow to a `.tracked`/`.global` name, not the real path.** `git config
+**`git`, `bash`, `home`, and `zsh` stow to a `.tracked`/`.global` name, not the real path.** `git config
 --global` rewrites `~/.gitconfig` directly, and shell installers (nvm, pyenv, rustup, sdkman, ...)
-routinely append straight into `~/.bashrc`, `~/.bash_profile`, and `~/.profile`. If any of those
+routinely append straight into `~/.bashrc`, `~/.bash_profile`, `~/.profile`, and `~/.zshenv`. If any of those
 paths were a symlink into this repo, that rewrite would land in the tracked checkout and leave it
 permanently dirty. So the repo's content stows to a name nothing else targets
-(`~/.gitconfig.global`, `~/.bashrc.tracked`, `~/.bash_profile.tracked`, `~/.profile.tracked`),
+(`~/.gitconfig.global`, `~/.bashrc.tracked`, `~/.bash_profile.tracked`, `~/.profile.tracked`,
+`~/.zshenv.tracked`),
 and `install.sh` separately ensures the real path exists and reaches it: `~/.gitconfig` gets a
 prepended `include.path`, the shell files get a one-line `source`, in both cases only ever adding
 that one thing and never touching whatever a tool has written there. See "Clobber-safe stubs" in
@@ -425,9 +427,9 @@ Other escape hatches, none of them repo-provided and all of them optional:
 | `~/.gitconfig-work` | `~/.gitconfig`, for clones under `~/work/` |
 | `~/.config/ghostty/config.local` | `ghostty/config`, included last |
 
-Different from the above: `~/.gitconfig`, `~/.bashrc`, `~/.bash_profile`, and `~/.profile`
-themselves are also not tracked, but `install.sh` writes them (see the note above the package
-table) — they are redirect targets for tools that insist on rewriting their own config file, not
+Different from the above: `~/.gitconfig`, `~/.bashrc`, `~/.bash_profile`, `~/.profile`, and
+`~/.zshenv` themselves are also not tracked, but `install.sh` writes them (see the note above the
+package table) — they are redirect targets for tools that insist on rewriting their own config file, not
 somewhere to put your own settings. Put those in the escape hatches above instead: they are
 sourced from further down the chain regardless.
 

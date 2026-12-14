@@ -148,6 +148,9 @@ assert "the home .bash_profile sources .bash_profile.tracked" grep -qF '.bash_pr
 assert "home's tracked profile stows to .profile.tracked" [ -L "$h1/.profile.tracked" ]
 refute "the home .profile itself is never a symlink" [ -L "$h1/.profile" ]
 assert "the home .profile sources .profile.tracked" grep -qF '.profile.tracked' "$h1/.profile"
+assert "zsh's tracked environment stows to .zshenv.tracked" [ -L "$h1/.zshenv.tracked" ]
+refute "the home .zshenv itself is never a symlink" [ -L "$h1/.zshenv" ]
+assert "the home .zshenv sources .zshenv.tracked" grep -qF '.zshenv.tracked' "$h1/.zshenv"
 
 group "Idempotency"
 before=$(snapshot "$h1")

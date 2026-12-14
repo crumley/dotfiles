@@ -191,7 +191,8 @@ repo_files() {
 # shell_dialect PATH
 # Prints the shellcheck dialect for a file ("bash" or "sh"), or nothing if the
 # file is not a shell script. Name-based rules come first because the files that
-# most need checking — .bashrc.tracked, .bash_profile.tracked, .profile.tracked
+# most need checking — .bashrc.tracked, .bash_profile.tracked, .profile.tracked,
+# .zshenv.tracked (zsh's, but written in POSIX sh so it can be checked as sh)
 # — have neither an extension nor a shebang. Everything else is discovered
 # from its shebang, so a new script added by another task is picked up
 # without editing this list.
@@ -208,7 +209,7 @@ shell_dialect() {
         .bashrc | .bashrc.tracked | .bash_profile | .bash_profile.tracked | \
         .bash_login | .bash_logout | .bash_aliases | .bash_functions)
             printf 'bash\n'; return 0 ;;
-        .profile | .profile.tracked | .shrc)
+        .profile | .profile.tracked | .shrc | .zshenv.tracked)
             printf 'sh\n'; return 0 ;;
         direnvrc | .envrc)
             printf 'bash\n'; return 0 ;;
