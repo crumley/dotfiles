@@ -393,6 +393,58 @@ Spoons are git submodules. `install.sh` checks them out at their pinned commits 
 cannot clone without key access — CI checks out with `submodules: false` for that reason, and
 the installer warns and continues rather than failing.
 
+**What a Mac runs is what `main` pins.** `~/.hammerspoon/` is stowed per file, so each tracked
+file there, and each spoon's `*.lua`, is a relative symlink into this checkout. After a merge the
+post-merge hook relinks and moves the submodules to their pins, and Hammerspoon's pathwatcher
+reloads. Another machine gets the change only when its own checkout pulls it.
+
+**A spoon change ships as two pull requests, in order:** the spoon's own first, then one here
+that moves its pin under `hammerspoon/.hammerspoon/Spoons/<X>.spoon` to the spoon's merged
+`main` commit. Move the pin without initializing the submodule:
+
+```sh
+git update-index --cacheinfo 160000,<sha>,hammerspoon/.hammerspoon/Spoons/<X>.spoon
+git commit
+```
+
+A linked worktree with an initialized submodule cannot be removed with `git worktree remove`.
+Two pin pull requests for one spoon conflict once the first merges: rebuild the second on
+`main`, pointing at the spoon's newest `main` commit.
+
+**Trying unmerged spoon code live** means pointing the deployed spoon's symlinks at a worktree
+(the pathwatcher reloads) and restoring them afterwards. Until the pin merges, the Mac then runs
+the old code again.
+
+How the configuration is put together:
+
+- **The spoons never depend on each other.** Where one uses another's knowledge, `init.lua`
+  joins them with a callback — `spoon.AppJump.spaceLabel` calls `spoon.SpaceManager:spaceLabel`
+  — and neither spoon knows the other exists.
+- **New behaviour is a setting.** A spoon's features ship off by default in the spoon
+  (`linkRouting`, `chromeWindowLabels`, `inbox`, …) and are switched on in `init.lua` here.
+- **Per-machine differences come from the host settings file** (`utils.load_host_settings`).
+  The managed Chrome on the work laptop cannot install extensions at all, so it sets
+  `chromeExtension = false`; anything built on the SpaceManager extension has to keep working
+  with that off.
+- **Hotkeys use hyper** (Caps Lock, sent as ctrl+cmd+opt by Karabiner), and `hyperShift`
+  beside it. Choose keys every keyboard has: the window picker moved from hyper+\` to hyper+Tab
+  because some keyboards lack backtick. Read `config.key_bindings` in `config.lua` before
+  calling a key free.
+
+**Driving Hammerspoon from the `hs` command line** (`init.lua` loads `hs.ipc`):
+
+- Never run Apple Events or JXA inline in an `hs -c` call: it breaks the IPC port and can take
+  Hammerspoon down. Schedule it — `hs -q -c "hs.timer.doAfter(0, function() dofile('<script>')
+  end)"` with the script writing its results to a file — or run `osascript` directly.
+- Never reload through `hs -c` (`hs.timer.doAfter(0, hs.reload)` has crashed it). Rely on the
+  pathwatcher, or relaunch with `open -a Hammerspoon`.
+- `hs -c` hangs while Hammerspoon is busy or Mission Control is open: wrap it in `timeout 5`
+  and retry.
+
+The `hammerspoon` and `b3sync` test groups load the real Lua against a fake `hs`. When one fails
+on a module or function the fake does not have, extend the fake; it is not a defect in the
+config.
+
 ### b3sync (macOS only)
 
 Brain sync: `bin/b3-sync-runner` (stowed to `~/bin`), the LaunchAgent that runs it at 08:00,
