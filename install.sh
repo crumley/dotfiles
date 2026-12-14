@@ -583,11 +583,12 @@ fi
 # ---------------------------------------------------------------------------
 #
 # `git config --global`, and shell installers that append to .bashrc /
-# .bash_profile / .profile, rewrite those files in place. If the path were a
-# stow symlink into this repo, that rewrite would dirty the tracked checkout.
-# So the git, bash, and home packages stow their content under a name nothing
-# else targets (.gitconfig.global, .bashrc.tracked, .bash_profile.tracked,
-# .profile.tracked), and the steps below ensure the real path exists and
+# .bash_profile / .profile / .zshenv, rewrite those files in place. If the path
+# were a stow symlink into this repo, that rewrite would dirty the tracked
+# checkout. So the git, bash, home, and zsh packages stow their content under a
+# name nothing else targets (.gitconfig.global, .bashrc.tracked,
+# .bash_profile.tracked, .profile.tracked, .zshenv.tracked), and the steps
+# below ensure the real path exists and
 # points at the tracked content -- without ever touching content already
 # there.
 #
@@ -653,6 +654,9 @@ if printf '%s\n' "$PACKAGES" | grep -qx bash; then
 fi
 if printf '%s\n' "$PACKAGES" | grep -qx home; then
   ensure_shell_stub "$DOTFILES_TARGET/.profile" .profile.tracked
+fi
+if printf '%s\n' "$PACKAGES" | grep -qx zsh; then
+  ensure_shell_stub "$DOTFILES_TARGET/.zshenv" .zshenv.tracked
 fi
 
 # ~/Library/LaunchAgents/com.crumley.b3-sync.plist: a real copy of the tracked

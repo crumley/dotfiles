@@ -352,6 +352,11 @@ try_shell "bash (interactive rc)" ".bashrc" bash -i -c 'exit 0'
 # /bin/sh reads .profile only as a login shell.
 try_shell "sh (login)" ".profile" sh -l -c 'exit 0'
 
+# zsh reads .zshenv in every mode. Non-interactive and non-login is the one
+# that matters: it is how a command gets run on a Mac when nobody is typing,
+# and it reads no other startup file.
+try_shell "zsh (non-interactive)" ".zshenv" zsh -c 'exit 0'
+
 # Staleness is reported by syntax.sh, which exercises every file deterministically.
 # It is not reported here: whether a given shell reads a given startup file is
 # platform-dependent (macOS's /bin/sh tolerates what dash rejects), so an entry
