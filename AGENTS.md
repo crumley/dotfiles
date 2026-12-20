@@ -229,7 +229,7 @@ insist on appending there.
 | `conf.d/90-tmux.fish` | `FISH_TMUX` auto-attach; returns immediately inside an existing tmux pane |
 | `conf.d/95-ghostty.fish` | restores Ghostty's one-shot fish integration inside tmux panes |
 | `functions/*.fish` | one function per file, autoloaded on first use |
-| `functions/{wrr,wrcd,wwcd,wws}.fish` + `functions/__ward_*.fish` + `completions/{wrr,wrcd,wwcd,wws}.fish` | ward's shorthands, **adopted**: snapshots this repo owns |
+| `functions/{wrr,wrcd,wwcd,wws,ws,wsa,wso,wsr,wsc}.fish` + `functions/__ward_*.fish` + `completions/{wrr,wrcd,wwcd,wws,ws,wsa,wso,wsr,wsc}.fish` | ward's shorthands, **adopted**: snapshots this repo owns |
 
 The numbering is load-bearing: `00-local.fish` runs first because the `FISH_*` flags it sets
 have to be in place before `50-tools.fish` reads them. This is also the whole reason it carries
@@ -274,13 +274,22 @@ return`, while vendor snippets run regardless. If a `FISH_*` flag ever appears t
 check `ls $__fish_vendor_confdirs` before anything else.
 
 **The ward shorthands are adopted snapshots, not generated at runtime.** `ward shell adopt fish
---all --dir fish/.config/fish` wrote `functions/{wrr,wrcd,wwcd,wws}.fish`, their `completions/`
-twins, and the four `functions/__ward_*.fish` helpers they call (the picker seam, and the
-workspace resolution `wwcd` and `wws` share). From that moment the
+--all --dir fish/.config/fish` wrote the nine shorthands ward offers — `wrr`, `wrcd`, `wwcd`,
+`wws`, `ws`, and the session set `wsa`, `wso`, `wsr`, `wsc` — as `functions/<name>.fish`, their
+`completions/` twins, and the four `functions/__ward_*.fish` helpers they call (the picker seam
+`__ward_picker` and `__ward_picker_present` behind `wrcd`, `wwcd`, `wws` and `wsa`, the chooser
+`__ward_choose` behind the first three, and the workspace resolution `__ward_workspace_root` that
+`wwcd` and `wws` share). From that moment the
 files are this repository's: ward never rewrites one unless the adopt command names it again,
 `ward doctor` reports per alias when ward's own definition has moved on, and `ward shell diff
 fish NAME` shows what changed. Refresh by re-running the same command and committing the diff —
-do not hand-edit them into a shape a diff can no longer explain.
+or `ward shell adopt fish NAME --dir fish/.config/fish` for one — and add a line to
+`fish/.gitignore` for any file the adopt writes that its allowlist does not name yet. Do not
+hand-edit them into a shape a diff can no longer explain.
+
+`wsa` leaves the choice of session host (tmux or Rex) to ward: when nothing is open to join it
+runs `ward session open --detach`, which places the run in the configured host or refuses and
+says why. It no longer checks for tmux itself, so do not add such a check back here.
 
 **Never add a `conf.d/ward.fish` layer to this package.** `ward shell init fish` emits a
 monolithic layer that *defines* every shorthand at startup, and a defined function always
