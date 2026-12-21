@@ -141,10 +141,10 @@ this repo, the rewrite lands in tracked content and the checkout is dirty from t
 `--takeover` does not help, because nothing is *in the way* at install time; the file becomes
 dirty afterward, from ordinary use.
 
-The fix is the same shape for both: the `git`, `bash`, and `home` packages stow their content
-under a name nothing else targets (`.gitconfig.global`, `.bashrc.tracked`,
-`.bash_profile.tracked`, `.profile.tracked`), so `git config --global` or an installer's `>>`
-can never reach it. `install.sh` then ensures the real path exists and reaches the tracked
+The fix is the same shape for both: the `git`, `bash`, `home`, and `zsh` packages stow their
+content under a name nothing else targets (`.gitconfig.global`, `.bashrc.tracked`,
+`.bash_profile.tracked`, `.profile.tracked`, `.zshenv.tracked`), so `git config --global` or an
+installer's `>>` can never reach it. `install.sh` then ensures the real path exists and reaches the tracked
 content — the `ensure_gitconfig_include` and `ensure_shell_stub` functions, run after prune, once
 per relevant package if selected:
 
@@ -152,7 +152,7 @@ per relevant package if selected:
   present. Prepended, not appended: `git config --global` always appends, so anything it adds
   lands later in the file and wins — the same "last wins" precedence `~/.gitconfig.local` and
   `~/.gitconfig-work` already rely on inside the tracked file itself.
-- **`~/.bashrc`, `~/.bash_profile`, `~/.profile`** each get one line appended via
+- **`~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.zshenv`** each get one line appended via
   `append_line_once` (`lib/common.sh`) — `[ -r "$HOME/<name>.tracked" ] && . "$HOME/<name>.tracked"`
   — so the tracked config loads first and whatever a tool appends afterward runs layered on top,
   never overwritten.
@@ -161,7 +161,7 @@ Both are one-way and additive only: neither function ever rewrites content that 
 there, and `append_line_once` separately refuses to touch a file that is still a stow symlink
 into the repo (a machine mid-migration from before this existed) rather than editing tracked
 content by surprise. This is why the steps run unconditionally (not gated on `--stow-only` or a
-throwaway `--target`) — they are the completion of linking these three packages, not a
+throwaway `--target`) — they are the completion of linking these four packages, not a
 machine-level side effect, and `test/install-test.sh` exercises them the same way it exercises
 stow itself.
 
@@ -300,6 +300,20 @@ ward's *own* completions and defines no shorthand.)
 
 Plugins are managed by fisher against the tracked `fish_plugins`; `install.sh` bootstraps it
 once via `my_fisher_bootstrap`, not from shell startup.
+
+### Zsh
+
+Not a configured shell here: the package is one file, `~/.zshenv.tracked`, sourced from the
+generated `~/.zshenv`. It exists for the zsh nobody types into. macOS's `/bin/zsh` is what coding
+agents run each command in, non-interactive and non-login, and such a shell reads `~/.zshenv`
+and no other user startup file. So a tool whose installer hooks only `/etc/zshrc` (Nix does) is
+missing from an agent's `PATH` until it is set up here.
+
+- Only what a command needs to be found goes in it, guarded on the tool being there. It runs for
+  every zsh, scripts included: no output, nothing interactive, nothing slow.
+- It is written in POSIX sh, and `test/lib.sh` names it as `sh` so shellcheck reads it.
+- In a login zsh, macOS's `/etc/zprofile` runs `path_helper` after `~/.zshenv` and moves the
+  system directories to the front of `PATH`. What this file adds stays on `PATH`, behind them.
 
 ### Git
 

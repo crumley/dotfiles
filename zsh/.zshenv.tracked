@@ -1,0 +1,30 @@
+# zsh/.zshenv.tracked — every zsh, the tracked content.
+#
+# Stowed to ~/.zshenv.tracked, not ~/.zshenv. install.sh generates the real
+# ~/.zshenv as a small untracked stub that sources this file (see "Clobber-safe
+# stubs" in AGENTS.md). Reason: installers append straight into ~/.zshenv
+# (rustup adds `. "$HOME/.cargo/env"` there); if that path were this tracked
+# file, their edits would dirty the repo.
+#
+# Fish is the primary shell, and zsh is not configured here beyond this file.
+# It exists because zsh is what runs commands on a Mac when nobody is typing:
+# it is macOS's /bin/zsh, and coding agents run each command in a
+# non-interactive, non-login zsh. Of zsh's startup files, such a shell reads
+# only /etc/zshenv and ~/.zshenv -- never zprofile or zshrc. So this is the
+# one place for what a command needs in order to be found at all, and nothing
+# else belongs here: no output, no prompt, nothing interactive, nothing slow.
+# Every zsh script pays for each line.
+#
+# Kept to POSIX sh so shellcheck can read it (test/lib.sh names its dialect).
+
+# Nix. The multi-user installer hooks only /etc/zshrc and /etc/bashrc, which
+# interactive shells read, so `zsh -c 'nix ...'` does not find nix without
+# this. Guarded on the script existing: a machine without Nix skips it. The
+# script guards itself against a second run (__ETC_PROFILE_NIX_SOURCED, which
+# it exports), so the /etc/zshrc hook after it, and a zsh started from a shell
+# that already has Nix, are both no-ops. The path is Nix's own fixed one, the
+# same on macOS and Linux.
+if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+	# shellcheck source=/dev/null
+	. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+fi
