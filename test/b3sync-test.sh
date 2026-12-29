@@ -520,7 +520,7 @@ else
     done <<EOF
 $LUA_OUT
 EOF
-    if [ "$LUA_STATUS" -ne 0 ] && ! printf '%s\n' "$LUA_OUT" | grep -q '^FAIL '; then
+    if [ "$LUA_STATUS" -ne 0 ] && ! grep -q '^FAIL ' <<<"$LUA_OUT"; then
         bad "the Lua harness itself failed (exit $LUA_STATUS)"
     fi
 fi

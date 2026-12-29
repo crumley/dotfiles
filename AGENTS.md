@@ -512,6 +512,10 @@ the README's "Brain sync" section. What an agent changing it needs to know:
 - `shellcheck` is a merge gate at `severity>=warning`. Exceptions are **annotated** in
   `test/shellcheck-baseline.txt` with a reason, not silenced; entries that stop matching are
   reported as stale so they get deleted.
+- Under `pipefail`, never pipe into `grep -q`: it exits at the first match, the writer can die of
+  SIGPIPE, and the match then reads as a failure. Use `grep -q … <<<"$var"` or
+  `grep -q … < <(cmd)`. Newer shellcheck reports this as SC2337; an older one, which CI may have,
+  stays silent.
 - Prefer naming a thing over citing a line number. The previous version of this file rotted
   mostly because it cited `config.fish:39-84`.
 - Comments in this repo carry reasoning, not restatement — several explain why an obvious

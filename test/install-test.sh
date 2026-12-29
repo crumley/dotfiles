@@ -31,7 +31,7 @@ real_dir()   { [ -d "$1" ] && [ ! -L "$1" ]; }
 dangling()   { [ -L "$1" ] && [ ! -e "$1" ]; }
 relative_link() { local t; t=$(readlink "$1") && case "$t" in /*) return 1 ;; *) return 0 ;; esac; }
 same()       { [ "$1" = "$2" ]; }
-grep_out()   { printf '%s' "$2" | grep -q -- "$1"; }
+grep_out()   { grep -q -- "$1" <<<"$2"; }
 entry_count() { [ "$(find "$1" ! -type d | wc -l | tr -d ' ')" = "$2" ]; }
 
 newhome() {
