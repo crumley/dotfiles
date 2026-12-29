@@ -55,9 +55,9 @@
 !/.config/fish/completions/b3.fish
 !/.config/fish/completions/d1.fish
 
-# Ours: the ward shorthands (wrr, wrcd, wwcd, wws, ws, and the session set wsa,
-# wso, wsr, wsc), adopted as snapshots. These are not stubs and not generated at
-# runtime -- `ward shell adopt fish --all --dir fish/.config/fish` wrote the
+# Ours: the ward shorthands (wrr, wrcd, wwcd, wws, ws, we, and the session set
+# wsa, wso, wsr, wsc), adopted as snapshots. These are not stubs and not generated
+# at runtime -- `ward shell adopt fish --all --dir fish/.config/fish` wrote the
 # real definitions here once, and from then on they are this repository's files:
 # edit them, keep them, nothing rewrites them unless the adopt command is run
 # again by name. `ward doctor` reports, per alias, when ward's own definition
@@ -80,6 +80,7 @@
 !/.config/fish/functions/wsr.fish
 !/.config/fish/functions/wsc.fish
 !/.config/fish/functions/ws.fish
+!/.config/fish/functions/we.fish
 !/.config/fish/functions/__ward_choose.fish
 !/.config/fish/functions/__ward_picker.fish
 !/.config/fish/functions/__ward_picker_present.fish
@@ -93,6 +94,7 @@
 !/.config/fish/completions/wsr.fish
 !/.config/fish/completions/wsc.fish
 !/.config/fish/completions/ws.fish
+!/.config/fish/completions/we.fish
 
 # Ours: autoloaded functions. Add new ones here when you add the file.
 !/.config/fish/functions/my_*.fish
