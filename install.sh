@@ -559,7 +559,7 @@ warn_stale_claude_settings_in_repo() {
   info "linking it back over them, and the next run will call that a conflict."
 }
 
-if printf '%s\n' "$PACKAGES" | grep -qx claude; then
+if grep -qx claude <<<"$PACKAGES"; then
   ensure_claude_settings
   warn_stale_claude_settings_in_repo
 fi
@@ -645,17 +645,17 @@ ensure_shell_stub() {
   fi
 }
 
-if printf '%s\n' "$PACKAGES" | grep -qx git; then
+if grep -qx git <<<"$PACKAGES"; then
   ensure_gitconfig_include
 fi
-if printf '%s\n' "$PACKAGES" | grep -qx bash; then
+if grep -qx bash <<<"$PACKAGES"; then
   ensure_shell_stub "$DOTFILES_TARGET/.bashrc" .bashrc.tracked
   ensure_shell_stub "$DOTFILES_TARGET/.bash_profile" .bash_profile.tracked
 fi
-if printf '%s\n' "$PACKAGES" | grep -qx home; then
+if grep -qx home <<<"$PACKAGES"; then
   ensure_shell_stub "$DOTFILES_TARGET/.profile" .profile.tracked
 fi
-if printf '%s\n' "$PACKAGES" | grep -qx zsh; then
+if grep -qx zsh <<<"$PACKAGES"; then
   ensure_shell_stub "$DOTFILES_TARGET/.zshenv" .zshenv.tracked
 fi
 
@@ -726,7 +726,7 @@ ensure_b3sync_agent() {
   info "  reload:   launchctl bootout gui/\$(id -u)/$name  # then bootstrap again"
 }
 
-if printf '%s\n' "$PACKAGES" | grep -qx b3sync; then
+if grep -qx b3sync <<<"$PACKAGES"; then
   ensure_b3sync_agent
 fi
 
@@ -780,7 +780,7 @@ check_local_fish() {
 # stowed with the fish package; if it is not there yet, this is a no-op.
 bootstrap_fisher() {
   have fish || return 0
-  printf '%s\n' "$PACKAGES" | grep -qx fish || return 0
+  grep -qx fish <<<"$PACKAGES" || return 0
   say "Bootstrapping fish plugins..."
   fish -c 'if functions -q my_fisher_bootstrap; my_fisher_bootstrap; end' ||
     warn "fisher bootstrap failed; run 'fish -c my_fisher_bootstrap' by hand"

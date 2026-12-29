@@ -326,7 +326,7 @@ if have fish && [ -f "$TARGET/.claude/settings.json" ]; then
             HOME="$TARGET" PATH="$PATH" TERM="${TERM:-dumb}" LANG="${LANG:-C.UTF-8}" \
             fish -i -c 'exit 0' </dev/null 2>&1
     }
-    if claude_startup_output | grep -qF 'settings.json.example is newer'; then
+    if grep -qF 'settings.json.example is newer' < <(claude_startup_output); then
         fail "the claude settings notice fires on a fresh install, when there is nothing to say"
     else
         pass "claude settings notice stays silent when the live file is current"
@@ -334,7 +334,7 @@ if have fish && [ -f "$TARGET/.claude/settings.json" ]; then
     # Backdate the live file: the state a `git pull` leaves behind when the
     # tracked template moves forward and the installer has not been rerun.
     touch -t 200001010000 "$TARGET/.claude/settings.json"
-    if claude_startup_output | grep -qF 'settings.json.example is newer'; then
+    if grep -qF 'settings.json.example is newer' < <(claude_startup_output); then
         pass "... and speaks up once the template has moved ahead"
     else
         fail "the claude settings notice never fires, even with a newer template"
