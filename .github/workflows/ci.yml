@@ -6,8 +6,13 @@ name: CI
 #
 # The installer's own end-to-end suite is test/install-test.sh, which ships with
 # install.sh rather than with this workflow. It is invoked here, not
-# reimplemented — putting it on a two-OS matrix is the part it cannot do for
-# itself, and is the whole reason this file exists.
+# reimplemented — running it on a clean Linux machine is the part it cannot do
+# for itself, and is the whole reason this file exists.
+#
+# Linux only, on purpose. There were macOS jobs until 2026-12; GitHub's macOS
+# runners often never arrived, so jobs were cancelled with no steps run and
+# pull requests waited on them. macOS is covered by running ./test/run.sh on a
+# Mac before a pull request; AGENTS.md says what that has to include.
 
 on:
   push:
@@ -61,13 +66,9 @@ jobs:
         run: ./test/lint.sh
 
   syntax:
-    name: syntax (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: syntax
+    runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,25 +76,16 @@ jobs:
 
       # fish is not preinstalled on any GitHub runner. Install it, or the fish
       # checks would skip on every run and the repo's primary shell would be the
-      # one thing never validated. Both OSes: fish 3.x on Ubuntu and 4.x on brew
-      # is itself a portability signal worth having.
-      - name: Install parsers (Linux)
-        if: runner.os == 'Linux'
+      # one thing never validated. A Mac has Homebrew's fish, usually a newer
+      # one, so this run and a local one can disagree.
+      - name: Install parsers
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fish lua5.4 python3-yaml
           fish --version
 
-      - name: Install parsers (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew install --quiet fish lua
-          fish --version
-
-      # actionlint checks this workflow itself. Linux only — the workflow files
-      # are platform-independent, so linting them twice buys nothing.
+      # actionlint checks this workflow itself.
       - name: Install actionlint
-        if: runner.os == 'Linux'
         run: |
           curl -fsSL -o download-actionlint.bash \
             https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash
@@ -105,29 +97,18 @@ jobs:
         run: ./test/syntax.sh
 
   install:
-    name: install (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: install
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: false
 
-      - name: Install stow, fish and lua (Linux)
-        if: runner.os == 'Linux'
+      - name: Install stow, fish and lua
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq stow fish lua5.4
-          stow --version | head -1
-
-      - name: Install stow, fish and lua (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew install --quiet stow fish lua
           stow --version | head -1
 
       # The installer's own suite. Every test inside it installs into a
@@ -140,15 +121,15 @@ jobs:
       - name: Installer end-to-end suite
         run: ./test/run.sh install
 
-      # The b3sync package is macOS-only, so without this it would be exercised
-      # on exactly one kind of machine. Its suite runs the real runner against a
-      # stubbed b3 in a throwaway home, and brainsync.lua under a fake hs (the
-      # reason lua is installed above) -- neither needs macOS.
+      # The b3sync package is macOS-only, so no job here installs it by default;
+      # without this step CI would never exercise it. Its suite runs the real
+      # runner against a stubbed b3 in a throwaway home, and brainsync.lua under
+      # a fake hs (the reason lua is installed above) -- neither needs macOS.
       - name: b3sync suite
         run: ./test/run.sh b3sync
 
       # Same reasoning, same interpreter: config.lua is loaded against a stubbed
-      # hs, so the keybindings are checked on both runners. This step was
+      # hs, so the keybindings are checked without a Mac. This step was once
       # missing, which let a config change that broke the suite merge green.
       - name: Hammerspoon config suite
         run: ./test/run.sh hammerspoon

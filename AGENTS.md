@@ -102,8 +102,20 @@ The checks:
 ```
 
 `test/install-test.sh` and `test/smoke-test.sh` both work inside `mktemp` directories and refuse
-to run against `$HOME`. CI shells out to these same scripts on Ubuntu and macOS, so there is no
-second copy of the logic in YAML.
+to run against `$HOME`. CI shells out to these same scripts, so there is no second copy of the
+logic in YAML.
+
+**CI runs on Ubuntu only, so macOS is checked on a Mac or not at all.** GitHub's macOS runners
+often never arrived, and those jobs were removed. Before a pull request, run on a Mac:
+
+```sh
+./test/run.sh                       # every group, with the bash first on PATH
+PATH="/bin:$PATH" ./test/run.sh     # when a shell script changed: macOS's own bash 3.2
+```
+
+With Homebrew's bash installed the first run uses bash 5, and nothing in CI has 3.2, so the second
+is the only check of the bash 3.2 rule under "Conventions". Say in the pull request which of these
+ran; if none did, say that macOS is unchecked.
 
 ## Conflicts, takeover, and pruning
 
@@ -201,8 +213,8 @@ deletes anything inside the repository.
 
 `~/.config/karabiner/karabiner.json` still has the clobber problem and is deliberately left
 as-is. The same shape would fit, but not identically enough to do in passing: Karabiner is
-macOS-only (so half of CI cannot exercise the migration at all), the file is GUI-owned state
-that Karabiner-Elements rewrites on every profile change, and it already has its
+macOS-only (so CI, which is Linux, cannot exercise the migration at all), the file is GUI-owned
+state that Karabiner-Elements rewrites on every profile change, and it already has its
 `automatic_backups/` ignored here. Give it this treatment as its own task if it starts dirtying
 the checkout — do not assume the Claude code generalizes to it unread.
 
@@ -500,7 +512,7 @@ the README's "Brain sync" section. What an agent changing it needs to know:
   file) **and** a `b3` and the runner resolve. It never blocks the main thread: `hs.task` only.
 - **Tested everywhere.** `test/b3sync-test.sh` runs the real runner against a stubbed `b3` and
   `osascript` in a throwaway home, and `brainsync.lua` under a fake `hs`
-  (`test/b3sync-hammerspoon.lua`), on both halves of the CI matrix. What only a Mac can answer
+  (`test/b3sync-hammerspoon.lua`), in CI on Linux and locally on a Mac. What only a Mac can answer
   is listed at the top of that file.
 
 ## Conventions
@@ -516,6 +528,9 @@ the README's "Brain sync" section. What an agent changing it needs to know:
   SIGPIPE, and the match then reads as a failure. Use `grep -q … <<<"$var"` or
   `grep -q … < <(cmd)`. Newer shellcheck reports this as SC2337; an older one, which CI may have,
   stays silent.
+- That version gap means the local gate can fail on files your change did not touch. Before blaming
+  the change, run the failing groups on a clean clone of `origin/main`. If main fails too, say so in
+  the pull request and propose a separate task; do not widen this one.
 - Prefer naming a thing over citing a line number. The previous version of this file rotted
   mostly because it cited `config.fish:39-84`.
 - Comments in this repo carry reasoning, not restatement — several explain why an obvious
