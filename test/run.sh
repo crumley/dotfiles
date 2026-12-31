@@ -66,8 +66,8 @@ for check in $checks; do
     case "$check" in
         # The b3sync package's suite: the runner launchd and Hammerspoon call,
         # run against a stubbed b3 in a throwaway home, plus brainsync.lua under
-        # a fake hs. It needs no macOS, so it runs on both halves of the matrix
-        # -- the package is macOS-only and would otherwise be tested nowhere.
+        # a fake hs. It needs no macOS, so CI runs it on Linux -- the package is
+        # macOS-only and CI would otherwise never test it.
         b3sync) script="$TESTS_DIR/b3sync-test.sh" ;;
         hammerspoon) script="$TESTS_DIR/hammerspoon-test.sh" ;;
         lint) script="$TESTS_DIR/lint.sh" ;;
@@ -77,9 +77,8 @@ for check in $checks; do
         # with it (test/install-test.sh). It is invoked here rather than
         # reimplemented: it already covers clean install, idempotency, five
         # kinds of conflict, --takeover and its backups, folded-tree migration,
-        # subsets and bad input. Running it from here is what puts it on the
-        # ubuntu-latest / macos-latest matrix, which is the part it could not
-        # give itself.
+        # subsets and bad input. Running it from here is what gives CI's Linux
+        # machine and a local Mac the same suite.
         install) script="$TESTS_DIR/install-test.sh" ;;
         *) continue ;;
     esac

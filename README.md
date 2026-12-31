@@ -450,6 +450,6 @@ installed are reported as a loud `SKIP` — never silently counted as a pass.
 
 CI (`.github/workflows/ci.yml`) runs exactly these scripts, so there is no second copy of the
 logic to drift: shellcheck on Ubuntu (gate at `severity>=warning`, a `style` pass as advisory),
-parse checks on Ubuntu and macOS, and the installer suite plus the shell-startup smoke test on
-both. Putting the install path on a two-OS matrix is the point — it is what actually answers
-"does a clean install work on Linux?"
+parse checks, and the installer, b3sync, Hammerspoon and shell-startup suites, all on Ubuntu. That
+is what actually answers "does a clean install work on Linux?" CI does not run on macOS: there,
+`./test/run.sh` on a Mac is the check.
